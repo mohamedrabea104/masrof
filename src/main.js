@@ -154,8 +154,8 @@ async function runExtraction() {
   btn.disabled = true;
   setStatus("Reading your receipt…");
   try {
-    const { data, engineLabel, ms } = await extractReceipt(currentFile);
-    currentData = data;
+    const { data, engine, engineLabel, ms } = await extractReceipt(currentFile);
+    currentData = { ...data, engine };
     fillResultForm(data);
     $("resultCard").classList.remove("hidden");
     $("engineLine").textContent = `Extracted in ${(ms / 1000).toFixed(1)}s — ${engineLabel}. Check the details, then save.`;
@@ -195,6 +195,7 @@ $("sampleBtn").addEventListener("click", async () => {
   }
 });
 $("addItemBtn").addEventListener("click", () => {
+  if (!currentData || !Array.isArray(currentData.items)) return;
   currentData.items.push({ name: "New item", qty: 1, price: 0 });
   renderItems(currentData.items);
 });
