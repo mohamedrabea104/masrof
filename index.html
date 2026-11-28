@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Masrof — Snap a receipt, get your books done</title>
+  <meta name="description" content="Masrof scans receipts with hybrid AI: Gemini Nano on-device when available, Gemini in the cloud otherwise — all through Firebase AI Logic." />
+  <link rel="stylesheet" href="/src/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">م</span>
+      <div>
+        <h1>Masrof <span class="ar">مصروف</span></h1>
+        <p class="tagline">Snap a receipt, get your books done.</p>
+      </div>
+    </div>
+    <span id="engineBadge" class="badge badge-checking" title="Where the AI runs for the next scan">Checking AI engine…</span>
+  </header>
+
+  <main>
+    <div id="setupBanner" class="banner hidden">
+      <strong>Firebase not configured yet.</strong>
+      Copy <code>src/firebase-config.example.js</code> to <code>src/firebase-config.js</code> and fill in your
+      Firebase project values (see README). The ledger below still works — only AI scanning needs Firebase.
+    </div>
+
+    <section class="card" id="scanCard">
+      <h2>1 · Scan a receipt</h2>
+      <p class="hint">Take a photo or upload one. The AI reads the vendor, date, items and total — on-device with
+        Gemini Nano when your browser has it, otherwise in the cloud with Gemini. Nothing else is sent anywhere.</p>
+      <div class="scan-row">
+        <label class="btn btn-primary" for="fileInput">📷 Take / upload photo</label>
+        <input id="fileInput" type="file" accept="image/*" capture="environment" hidden />
+        <button id="sampleBtn" class="btn" type="button">Try the sample receipt</button>
+      </div>
+      <div id="previewWrap" class="hidden">
+        <img id="previewImg" alt="Receipt preview" />
+        <div class="scan-row">
+          <button id="extractBtn" class="btn btn-primary" type="button">✨ Extract with AI</button>
+          <button id="clearPhotoBtn" class="btn" type="button">Remove photo</button>
+        </div>
+        <p id="scanStatus" class="status" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section class="card hidden" id="resultCard">
+      <h2>2 · Check &amp; save</h2>
+      <p class="status" id="engineLine"></p>
+      <div class="form-grid">
+        <label>Vendor <input id="fVendor" type="text" /></label>
+        <label>Date <input id="fDate" type="date" /></label>
+        <label>Currency
+          <select id="fCurrency">
+            <option>EGP</option><option>USD</option><option>SAR</option><option>AED</option><option>EUR</option>
+          </select>
+        </label>
+        <label>Category
+          <select id="fCategory">
+            <option>Groceries</option><option>Dining</option><option>Transport</option><option>Utilities</option>
+            <option>Shopping</option><option>Health</option><option>Other</option>
+          </select>
+        </label>
+        <label>Total <input id="fTotal" type="number" step="0.01" min="0" /></label>
+        <label>Confidence <input id="fConfidence" type="text" readonly /></label>
+      </div>
+      <table class="items">
+        <thead><tr><th>Item</th><th>Qty</th><th>Price</th><th></th></tr></thead>
+        <tbody id="itemsBody"></tbody>
+      </table>
+      <button id="addItemBtn" class="btn" type="button">+ Add item</button>
+      <div class="scan-row">
+        <button id="saveBtn" class="btn btn-primary" type="button">💾 Save to ledger</button>
+        <button id="discardBtn" class="btn" type="button">Discard</button>
+      </div>
+    </section>
+
+    <section class="card" id="dashCard">
+      <h2>Your month at a glance</h2>
+      <div class="stats">
+        <div class="stat"><span class="stat-num" id="statTotal">—</span><span class="stat-label">spent this month</span></div>
+        <div class="stat"><span class="stat-num" id="statCount">—</span><span class="stat-label">receipts</span></div>
+        <div class="stat"><span class="stat-num" id="statAvg">—</span><span class="stat-label">avg receipt</span></div>
+      </div>
+      <div id="catBars" class="catbars"></div>
+      <div class="scan-row">
+        <button id="summaryBtn" class="btn" type="button">✨ AI summary of this month</button>
+        <button id="exportBtn" class="btn" type="button">⬇ Export CSV</button>
+      </div>
+      <p id="summaryOut" class="summary" aria-live="polite"></p>
+    </section>
+
+    <section class="card" id="ledgerCard">
+      <h2>Ledger</h2>
+      <ul id="ledgerList" class="ledger"></ul>
+      <p id="ledgerEmpty" class="hint">No receipts yet — scan your first one above.</p>
+      <button id="clearLedgerBtn" class="btn btn-danger" type="button">Clear ledger</button>
+    </section>
+  </main>
+
+  <footer>
+    <p>Built for <strong>#BuildHybridAI 2026</strong> — all AI runs through Firebase AI Logic:
+      Gemini Nano on-device when available, Gemini 3.8 Flash in the cloud otherwise. Receipts stay on your device.</p>
+  </footer>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

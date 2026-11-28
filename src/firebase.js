@@ -1,0 +1,104 @@
+// Firebase setup for Masrof.
+// ALL AI in this app goes through Firebase AI Logic (firebase/ai) — no other
+// model API is called anywhere. See README.md for the console setup steps.
+import { initializeApp } from "firebase/app";
+import { getAI, getGenerativeModel, GoogleAIBackend } from "firebase/ai";
+import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "firebase/app-check";
+import { firebaseConfig } from "./firebase-config.js";
+
+/** Cloud model used when on-device Gemini Nano is unavailable. No billing required. */
+export const CLOUD_MODEL = "gemini-3.8-flash";
+
+let app = null;
+let ai = null;
+
+export function isConfigured() {
+  return Boolean(firebaseConfig.apiKey) && !firebaseConfig.apiKey.includes("YOUR_");
+}
+
+export function initFirebase() {
+  if (app) return app;
+  if (!isConfigured()) return null;
+  app = initializeApp(firebaseConfig);
+
+  // App Check: on localhost the official debug flow prints a debug token in the
+  // console — register it under Firebase console > App Check > Manage debug tokens.
+  // (Debug tokens are accepted for #BuildHybridAI submissions.)
+  try {
+    const local = location.hostname === "localhost" || location.hostname === "127.0.0.1";
+    if (local) self.FIREBASE_APPCHECK_DEBUG_TOKEN = true;
+    const siteKey = firebaseConfig.recaptchaSiteKey;
+    if (siteKey && !siteKey.includes("YOUR_")) {
+      initializeAppCheck(app, {
+        provider: new ReCaptchaEnterpriseProvider(siteKey),
+        isTokenAutoRefreshEnabled: true,
+      });
+    }
+  } catch (e) {
+    console.warn("App Check init skipped:", e);
+  }
+
+  ai = getAI(app, {
+    backend: new GoogleAIBackend(),
+    useLimitedUseAppCheckTokens: true,
+  });
+  return app;
+}
+
+function ensureAI() {
+  if (!ai) initFirebase();
+  if (!ai) {
+    throw new Error(
+      "Firebase is not configured yet. Copy src/firebase-config.example.js to src/firebase-config.js and fill in your project values (see README).",
+    );
+  }
+  return ai;
+}
+
+/**
+ * Hybrid model: tries Gemini Nano on-device first, falls back to the cloud
+ * model seamlessly when built-in AI is unavailable or the device is offline.
+ */
+export function getHybridModel(generationConfig) {
+  const service = ensureAI();
+  try {
+    return getGenerativeModel(service, {
+      model: CLOUD_MODEL,
+      mode: "prefer_on_device",
+      generationConfig,
+    });
+  } catch {
+    // Older SDKs without hybrid mode: plain cloud model, same Firebase AI Logic path.
+    return getGenerativeModel(service, { model: CLOUD_MODEL, generationConfig });
+  }
+}
+
+/** Cloud-first model (used for long summaries): cloud when online, on-device when offline. */
+export function getCloudModel(generationConfig) {
+  const service = ensureAI();
+  try {
+    return getGenerativeModel(service, {
+      model: CLOUD_MODEL,
+      mode: "prefer_in_cloud",
+      generationConfig,
+    });
+  } catch {
+    return getGenerativeModel(service, { model: CLOUD_MODEL, generationConfig });
+  }
+}
+
+/**
+ * Honest engine label: checks Chrome's built-in AI (Prompt API / Gemini Nano)
+ * availability so the UI can say where `prefer_on_device` will actually run.
+ * Returns "available" | "downloadable" | "downloading" | "unavailable" | "unsupported".
+ */
+export async function detectOnDevice() {
+  try {
+    if (typeof self.LanguageModel !== "undefined" && self.LanguageModel?.availability) {
+      return await self.LanguageModel.availability();
+    }
+  } catch (e) {
+    console.warn("On-device check failed:", e);
+  }
+  return "unsupported";
+}

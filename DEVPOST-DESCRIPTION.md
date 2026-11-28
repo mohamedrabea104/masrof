@@ -1,0 +1,56 @@
+# Masrof (مصروف) — Devpost submission description (DRAFT)
+
+Prepared 2026-11-28 for #BuildHybridAI 2026. Edit before pasting into Devpost.
+
+## Short description
+
+Masrof is a receipt scanner for small Egyptian shops: photograph any receipt and
+the app reads the vendor, date, line items and total, files it in a monthly
+ledger, and gives you an AI summary of the month's spending. No typing, no
+spreadsheets — snap, check, save.
+
+## What it does
+
+- **Snap a receipt** (camera or upload, or try the built-in sample receipt).
+  Masrof extracts vendor, date, line items and total, and shows the result for
+  editing before saving.
+- **Monthly ledger**: every saved receipt lands in a local ledger with totals
+  and category bars, so a shop owner sees where the money went.
+- **AI monthly summary**: one tap gives a plain-language summary of the
+  month's spending.
+- **Arabic-receipt friendly**: item names stay in the receipt's own language.
+- **Works offline where it matters**: receipts are stored on-device
+  (localStorage); only the receipt photo is sent to the AI, for the extraction
+  itself.
+
+## How Firebase AI Logic is used (hybrid inference)
+
+Every AI call in Masrof goes through Firebase AI Logic (`firebase/ai`) — no
+other model API is called anywhere.
+
+- **Receipt extraction** uses `getGenerativeModel({ model: "gemini-3.8-flash",
+  mode: "prefer_on_device" })`: Chrome runs it on **Gemini Nano on-device**
+  when built-in AI is available (fast, private, works offline) and falls back
+  seamlessly to **Gemini 3.8 Flash in the cloud** when it is not.
+- The UI shows an honest engine badge: it checks
+  `LanguageModel.availability()` before the call, and each saved receipt
+  records whether it ran on-device or in the cloud — so the on-device/cloud
+  handoff is visible in the product and in the demo video.
+- **Monthly summaries** use the same SDK with `mode: "prefer_in_cloud"`
+  (cloud when online, on-device when offline).
+- **App Check** is wired with the debug provider on localhost; debug tokens
+  are accepted for hackathon submissions.
+
+## Who it is for
+
+Small shops and households in Egypt that track spending on paper receipts and
+cannot afford bookkeeping software — a phone camera is the whole input device.
+
+## Links (fill in before submitting)
+
+- Public repo: https://github.com/mohamedrabea104/masrof (TO CREATE)
+- Live demo: Firebase Hosting URL (TO DEPLOY)
+- Demo video: public YouTube, ≤ 3 min (TO RECORD — desktop Chrome is best
+  for on-device Nano; if Nano is unavailable on the recording machine the
+  same flow runs in the cloud and the badge says so — the handoff is the
+  point)

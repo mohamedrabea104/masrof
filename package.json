@@ -1,0 +1,1 @@
+{"dependencies":{"firebase":"latest"},"description":"Masrof — snap a receipt, get your books done. Hybrid AI (Gemini Nano on-device + Gemini cloud) via Firebase AI Logic. #BuildHybridAI 2026.","devDependencies":{"vite":"latest"},"name":"masrof","private":true,"scripts":{"build":"vite build","dev":"vite","preview":"vite preview"},"type":"module","version":"0.1.0"}
