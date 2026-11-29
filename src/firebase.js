@@ -6,8 +6,11 @@ import { getAI, getGenerativeModel, GoogleAIBackend } from "firebase/ai";
 import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "firebase/app-check";
 import { firebaseConfig } from "./firebase-config.js";
 
-/** Cloud model used when on-device Gemini Nano is unavailable. No billing required. */
-export const CLOUD_MODEL = "gemini-3.8-flash";
+/** Cloud model used when on-device Gemini Nano is unavailable. No billing required.
+ *  Switched 2026-11-29 from gemini-3.8-flash: the flash model was overloaded
+ *  (repeated 503 "Deadline expired") on demo day, so the cloud leg uses the
+ *  lighter flash-lite model instead — same Firebase AI Logic path. */
+export const CLOUD_MODEL = "gemini-3.5-flash-lite";
 
 let app = null;
 let ai = null;

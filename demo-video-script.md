@@ -30,10 +30,10 @@ the link into the Devpost submission.
 
 ### 2. The hybrid engine — 0:20–0:45
 - On screen: point at the engine badge at the top ("On-device ready · Gemini
-  Nano" or "Cloud mode · gemini-3.8-flash").
+  Nano" or "Cloud mode · gemini-3.5-flash-lite").
 - Say: "Every AI call goes through Firebase AI Logic. If this browser has
   Gemini Nano, the scan runs on-device — private, free, and offline. If not,
-  it falls back to Gemini 3.8 Flash in the cloud. The badge always shows
+  it falls back to Gemini 3.5 Flash-Lite in the cloud. The badge always shows
   which engine is about to run — nothing is hidden."
 
 ### 3. Scan a receipt — 0:45–1:30
