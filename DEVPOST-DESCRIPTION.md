@@ -49,7 +49,7 @@ cannot afford bookkeeping software — a phone camera is the whole input device.
 ## Links (fill in before submitting)
 
 - Public repo: https://github.com/mohamedrabea104/masrof
-- Live demo: Firebase Hosting URL (TO DEPLOY)
+- Live demo: https://masrof-buildhybridai.web.app (deployed 2026-11-29 07:06 Cairo)
 - Demo video: public YouTube, ≤ 3 min (TO RECORD — desktop Chrome is best
   for on-device Nano; if Nano is unavailable on the recording machine the
   same flow runs in the cloud and the badge says so — the handoff is the
