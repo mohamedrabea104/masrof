@@ -29,9 +29,9 @@ Every AI call in Masrof goes through Firebase AI Logic (`firebase/ai`) — no
 other model API is called anywhere.
 
 - **Receipt extraction** uses `getGenerativeModel({ mode: "prefer_on_device",
-  inCloudParams: { model: "gemini-2.5-flash" } })`: Chrome runs it on
+  inCloudParams: { model: "gemini-3.8-flash" } })`: Chrome runs it on
   **Gemini Nano on-device** when built-in AI is available (fast, private, works
-  offline) and falls back seamlessly to **Gemini 2.5 Flash in the cloud** when
+  offline) and falls back seamlessly to **Gemini 3.8 Flash in the cloud** when
   it is not.
 - The UI shows an honest engine badge: it checks
   `LanguageModel.availability()` before the call, and each saved receipt

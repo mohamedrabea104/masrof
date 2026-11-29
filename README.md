@@ -13,9 +13,9 @@ Every AI call in this app goes through **Firebase AI Logic** (`firebase/ai`) —
 other model API is called anywhere.
 
 - **Receipt extraction** uses `getGenerativeModel({ mode: "prefer_on_device",
-  inCloudParams: { model: "gemini-2.5-flash" } })`: Chrome runs it on
+  inCloudParams: { model: "gemini-3.8-flash" } })`: Chrome runs it on
   **Gemini Nano on-device** when built-in AI is available (fast, private, works
-  offline) and falls back seamlessly to **Gemini 2.5 Flash in the cloud** when
+  offline) and falls back seamlessly to **Gemini 3.8 Flash in the cloud** when
   it is not. (Note: with a hybrid `mode`, the SDK ignores a top-level `model` —
   it must live inside `inCloudParams`, or the cloud leg silently falls back to
   `gemini-3.5-flash-lite`.)
