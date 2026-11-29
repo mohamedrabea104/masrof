@@ -7,7 +7,7 @@ import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "firebase/app-ch
 import { firebaseConfig } from "./firebase-config.js";
 
 /** Cloud model used when on-device Gemini Nano is unavailable. No billing required. */
-export const CLOUD_MODEL = "gemini-3.8-flash";
+export const CLOUD_MODEL = "gemini-2.5-flash";
 
 let app = null;
 let ai = null;
