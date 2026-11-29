@@ -62,10 +62,12 @@ function ensureAI() {
 export function getHybridModel(generationConfig) {
   const service = ensureAI();
   try {
+    // NOTE: with a hybrid `mode`, the SDK ignores top-level `model` and
+    // `generationConfig` — they must live inside inCloudParams, or the cloud
+    // leg silently falls back to gemini-3.5-flash-lite.
     return getGenerativeModel(service, {
-      model: CLOUD_MODEL,
       mode: "prefer_on_device",
-      generationConfig,
+      inCloudParams: { model: CLOUD_MODEL, generationConfig },
     });
   } catch {
     // Older SDKs without hybrid mode: plain cloud model, same Firebase AI Logic path.
@@ -77,10 +79,11 @@ export function getHybridModel(generationConfig) {
 export function getCloudModel(generationConfig) {
   const service = ensureAI();
   try {
+    // Same hybrid-params rule as getHybridModel: model/generationConfig must
+    // live inside inCloudParams, or the SDK ignores them.
     return getGenerativeModel(service, {
-      model: CLOUD_MODEL,
       mode: "prefer_in_cloud",
-      generationConfig,
+      inCloudParams: { model: CLOUD_MODEL, generationConfig },
     });
   } catch {
     return getGenerativeModel(service, { model: CLOUD_MODEL, generationConfig });
