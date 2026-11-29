@@ -28,7 +28,7 @@ function parseReceiptJson(text) {
         .map((it) => ({
           name: it.name.slice(0, 80),
           qty: num(it.qty) ?? 1,
-          price: num(it.price) ?? 0,
+          price: Math.round((num(it.price) ?? 0) * 100) / 100,
         }))
         .slice(0, 40)
     : [];

@@ -90,7 +90,7 @@ function fillResultForm(data) {
   $("fDate").value = data.date || "";
   $("fCurrency").value = data.currency || "EGP";
   $("fCategory").value = data.category || "Other";
-  $("fTotal").value = data.total ?? "";
+  $("fTotal").value = data.total == null ? "" : Number(data.total).toFixed(2);
   $("fConfidence").value = data.confidence == null ? "—" : `${Math.round(data.confidence * 100)}%`;
   renderItems(data.items || []);
 }
