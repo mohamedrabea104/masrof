@@ -8,6 +8,7 @@ import {
   clearReceipts,
   thisMonth,
   totalsByCategory,
+  totalsByCurrency,
   toCsv,
 } from "./ledger.js";
 
@@ -17,6 +18,8 @@ const money = (n, cur = "EGP") =>
 
 let currentFile = null;
 let currentData = null;
+let currentObjectUrl = null;
+let scanToken = 0; // bumped whenever the photo changes — stale scan results are ignored
 
 function setBadge(text, cls) {
   const b = $("engineBadge");
@@ -35,17 +38,20 @@ async function refreshEngineBadge() {
 function renderDashboard() {
   const all = loadReceipts();
   const month = thisMonth(all);
-  const total = month.reduce((s, r) => s + (r.total || 0), 0);
-  $("statTotal").textContent = money(total);
+  // Totals are per currency — different currencies are never added together.
+  const byCur = totalsByCurrency(month);
+  $("statTotal").textContent = byCur.length ? byCur.map(([cur, amt]) => money(amt, cur)).join(" + ") : money(0);
   $("statCount").textContent = String(month.length);
-  $("statAvg").textContent = month.length ? money(total / month.length) : "—";
+  $("statAvg").textContent = byCur.length
+    ? byCur.map(([cur, amt]) => money(amt / month.length, cur)).join(" + ")
+    : "—";
   const cats = totalsByCategory(month);
   const max = cats.length ? cats[0][1] : 0;
   $("catBars").innerHTML = cats
     .map(
-      ([name, amt]) => `<div class="catbar"><span>${name}</span>
+      ([name, amt, cur]) => `<div class="catbar"><span>${escapeHtml(name)} · ${escapeHtml(cur)}</span>
         <span class="track"><span class="fill" style="display:block;width:${max ? Math.round((amt / max) * 100) : 0}%"></span></span>
-        <span class="amt">${money(amt)}</span></div>`,
+        <span class="amt">${money(amt, cur)}</span></div>`,
     )
     .join("");
 }
@@ -57,11 +63,11 @@ function renderLedger() {
     .map(
       (r) => `<li>
         <div><strong>${escapeHtml(r.vendor)}</strong> · ${escapeHtml(r.category)}
-          <div class="meta">${r.date} · ${(r.items || []).length} items · ${r.engine === "on-device" ? "📱 on-device" : "☁️ cloud"}</div>
+          <div class="meta">${escapeHtml(r.date)} · ${(r.items || []).length} items · ${r.engine === "on-device" ? "📱 on-device" : "☁️ cloud"}</div>
         </div>
         <div style="display:flex;align-items:center;gap:6px">
           <span class="amt">${money(r.total, r.currency)}</span>
-          <button class="del" data-id="${r.id}" title="Delete">×</button>
+          <button class="del" data-id="${escapeHtml(r.id)}" title="Delete">×</button>
         </div>
       </li>`,
     )
@@ -105,15 +111,14 @@ function renderItems(items) {
       const i = Number(inp.dataset.i);
       const k = inp.dataset.k;
       currentData.items[i][k] = k === "name" ? inp.value : Number(inp.value) || 0;
-      currentData.total = Math.round(currentData.items.reduce((s, it) => s + it.qty * it.price, 0) * 100) / 100;
-      $("fTotal").value = currentData.total;
+      // The receipt total is the amount actually paid — editing line items
+      // must not silently rewrite it (tax/discounts/tips are not in the items).
     }),
   );
   $("itemsBody").querySelectorAll(".del").forEach((btn) =>
     btn.addEventListener("click", () => {
       currentData.items.splice(Number(btn.dataset.i), 1);
-      currentData.total = Math.round(currentData.items.reduce((s, it) => s + it.qty * it.price, 0) * 100) / 100;
-      fillResultForm(currentData);
+      renderItems(currentData.items); // re-render items only; keep the form (incl. total) as the user left it
     }),
   );
 }
@@ -137,7 +142,10 @@ function setStatus(msg, isError = false) {
 
 function showPhoto(file) {
   currentFile = file;
+  scanToken++; // invalidate any scan still in flight for the previous photo
+  if (currentObjectUrl) URL.revokeObjectURL(currentObjectUrl);
   const url = URL.createObjectURL(file);
+  currentObjectUrl = url;
   $("previewImg").src = url;
   $("previewWrap").classList.remove("hidden");
   $("resultCard").classList.add("hidden");
@@ -153,8 +161,11 @@ async function runExtraction() {
   const btn = $("extractBtn");
   btn.disabled = true;
   setStatus("Reading your receipt…");
+  const myToken = scanToken;
+  const file = currentFile;
   try {
-    const { data, engine, engineLabel, ms } = await extractReceipt(currentFile);
+    const { data, engine, engineLabel, ms } = await extractReceipt(file);
+    if (myToken !== scanToken || currentFile !== file) return; // photo changed mid-scan — drop this stale result
     currentData = { ...data, engine };
     fillResultForm(data);
     $("resultCard").classList.remove("hidden");
@@ -179,6 +190,11 @@ $("fileInput").addEventListener("change", (e) => {
 });
 $("clearPhotoBtn").addEventListener("click", () => {
   currentFile = null;
+  scanToken++;
+  if (currentObjectUrl) {
+    URL.revokeObjectURL(currentObjectUrl);
+    currentObjectUrl = null;
+  }
   $("fileInput").value = "";
   $("previewWrap").classList.add("hidden");
   $("resultCard").classList.add("hidden");
@@ -201,7 +217,20 @@ $("addItemBtn").addEventListener("click", () => {
 });
 $("saveBtn").addEventListener("click", () => {
   const data = readForm();
-  addReceipt(data, currentData?.engine || "cloud");
+  if (!Number.isFinite(data.total) || data.total <= 0) {
+    setStatus("Please check the total before saving — it must be a number above zero.", true);
+    return;
+  }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(data.date) || Number.isNaN(Date.parse(data.date))) {
+    setStatus("Please check the date before saving.", true);
+    return;
+  }
+  try {
+    addReceipt(data, currentData?.engine || "cloud");
+  } catch (e) {
+    setStatus("Could not save this receipt — browser storage is unavailable or full. Your form is kept; try exporting a copy instead.", true);
+    return;
+  }
   $("resultCard").classList.add("hidden");
   $("previewWrap").classList.add("hidden");
   $("fileInput").value = "";

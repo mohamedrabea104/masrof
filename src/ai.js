@@ -50,8 +50,9 @@ function parseReceiptJson(text) {
 
 /**
  * Extract a receipt. Returns { data, engine, engineLabel, ms }.
- * engine is "on-device" when Chrome reports Gemini Nano available (so
- * prefer_on_device really ran locally), otherwise "cloud".
+ * NOTE: `engine`/`engineLabel` describe the *preference* (Nano available?)
+ * — the SDK does not report which backend actually ran a given request,
+ * so the label never claims a scan definitely ran on-device.
  */
 export async function extractReceipt(file) {
   const started = performance.now();
@@ -65,8 +66,8 @@ export async function extractReceipt(file) {
     data,
     engine: onDevice ? "on-device" : "cloud",
     engineLabel: onDevice
-      ? "Gemini Nano · ran on-device"
-      : `${CLOUD_MODEL} · ran in the cloud`,
+      ? "Gemini Nano · on-device preferred"
+      : `${CLOUD_MODEL} · cloud`,
     ms: Math.round(performance.now() - started),
   };
 }
@@ -77,7 +78,7 @@ export async function summarizeMonth(receipts) {
   const lines = receipts
     .map((r) => `- ${r.date} | ${r.vendor} | ${r.category} | ${r.total} ${r.currency}`)
     .join("\n");
-  const prompt = `You are a friendly money coach. These are one person's receipts this month (amounts mostly in EGP):\n${lines}\n\nWrite a short summary in English, max 8 lines: total spent, top 3 categories with amounts, one pattern you notice, and one practical saving tip. No markdown headings, plain lines only.`;
+  const prompt = `You are a friendly money coach. These are one person's receipts this month (amounts mostly in EGP):\n${lines}\n\nWrite a short summary in English, max 8 lines: total spent, top 3 categories with amounts, one pattern you notice, and one practical saving tip. Amounts are in different currencies — never add them together; report each currency separately. No markdown headings, plain lines only.`;
   const result = await model.generateContent(prompt);
   return result.response.text().trim();
 }

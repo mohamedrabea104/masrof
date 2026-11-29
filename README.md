@@ -20,16 +20,17 @@ other model API is called anywhere.
   it must live inside `inCloudParams`, or the cloud leg silently falls back to
   `gemini-3.5-flash-lite`.)
 - The UI shows an honest engine badge: it checks `LanguageModel.availability()`
-  before the call, and each saved receipt records whether it ran on-device or in
-  the cloud — so the on-device/cloud handoff is visible in the product and in the
-  demo video.
+  before the call, and each saved receipt records which engine was preferred
+  (on-device or cloud) — the SDK does not report which backend actually ran a
+  given request, so the label is a preference, not a proof.
 - **Monthly summaries** use the same SDK with `mode: "prefer_in_cloud"` (cloud
   when online, on-device when offline).
 - **App Check** is wired with the debug provider on localhost; debug tokens are
   accepted for hackathon submissions.
 
 Receipts are stored on-device in `localStorage`. Only the receipt photo is sent to
-the AI, for the extraction itself.
+the AI for extraction; the monthly summary also sends receipt dates, vendors,
+categories and totals to the cloud.
 
 ## Quickstart
 

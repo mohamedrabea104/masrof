@@ -29,7 +29,7 @@
     <section class="card" id="scanCard">
       <h2>1 · Scan a receipt</h2>
       <p class="hint">Take a photo or upload one. The AI reads the vendor, date, items and total — on-device with
-        Gemini Nano when your browser has it, otherwise in the cloud with Gemini. Nothing else is sent anywhere.</p>
+        Gemini Nano when your browser has it, otherwise in the cloud with Gemini. The photo is sent to Google's Gemini cloud when on-device AI isn't available, and the monthly summary sends receipt details to the cloud too.</p>
       <div class="scan-row">
         <label class="btn btn-primary" for="fileInput">📷 Take / upload photo</label>
         <input id="fileInput" type="file" accept="image/*" capture="environment" hidden />
@@ -41,8 +41,8 @@
           <button id="extractBtn" class="btn btn-primary" type="button">✨ Extract with AI</button>
           <button id="clearPhotoBtn" class="btn" type="button">Remove photo</button>
         </div>
-        <p id="scanStatus" class="status" aria-live="polite"></p>
       </div>
+      <p id="scanStatus" class="status" aria-live="polite"></p>
     </section>
 
     <section class="card hidden" id="resultCard">
@@ -101,7 +101,7 @@
 
   <footer>
     <p>Built for <strong>#BuildHybridAI 2026</strong> — all AI runs through Firebase AI Logic:
-      Gemini Nano on-device when available, Gemini 3.8 Flash in the cloud otherwise. Receipts stay on your device.</p>
+      Gemini Nano on-device when available, Gemini 3.8 Flash in the cloud otherwise. Receipts are stored on your device; AI extraction and summaries send receipt data to Google's Gemini cloud via Firebase AI Logic when on-device AI isn't available.</p>
   </footer>
 
   <script type="module" src="/src/main.js"></script>

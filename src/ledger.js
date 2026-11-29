@@ -41,14 +41,39 @@ export function thisMonth(list) {
   return list.filter((r) => typeof r.date === "string" && r.date.startsWith(prefix));
 }
 
-export function totalsByCategory(list) {
+export function totalsByCurrency(list) {
   const out = {};
-  for (const r of list) out[r.category] = (out[r.category] || 0) + (r.total || 0);
+  for (const r of list) {
+    const cur = r.currency || "EGP";
+    out[cur] = (out[cur] || 0) + (r.total || 0);
+  }
   return Object.entries(out).sort((a, b) => b[1] - a[1]);
 }
 
+// Category totals are grouped by currency — never add EGP + USD + … together.
+export function totalsByCategory(list) {
+  const out = {};
+  for (const r of list) {
+    const key = `${r.category || "Other"} · ${r.currency || "EGP"}`;
+    out[key] = (out[key] || 0) + (r.total || 0);
+  }
+  return Object.entries(out)
+    .map(([key, amt]) => {
+      const [name, cur] = key.split(" · ");
+      return [name, amt, cur];
+    })
+    .sort((a, b) => b[1] - a[1]);
+}
+
 export function toCsv(list) {
-  const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  // Neutralize spreadsheet formula injection: a leading =, +, -, @ (even
+  // after whitespace/control chars) would be executed by Excel/Sheets.
+  const safe = (v) => {
+    let s = String(v ?? "").replace(/^[\s\u0000-\u001F]+/, "");
+    if (/^[=+\-@]/.test(s)) s = "'" + s;
+    return s;
+  };
+  const esc = (v) => (typeof v === "number" ? String(v) : `"${safe(v).replace(/"/g, '""')}"`);
   const rows = [["date", "vendor", "category", "total", "currency", "items", "engine"]];
   for (const r of list) {
     rows.push([

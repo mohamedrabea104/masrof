@@ -20,8 +20,8 @@ spreadsheets — snap, check, save.
   month's spending.
 - **Arabic-receipt friendly**: item names stay in the receipt's own language.
 - **Works offline where it matters**: receipts are stored on-device
-  (localStorage); only the receipt photo is sent to the AI, for the extraction
-  itself.
+  (localStorage); only the receipt photo is sent to the AI for extraction
+  (the monthly summary sends receipt details to the cloud).
 
 ## How Firebase AI Logic is used (hybrid inference)
 
@@ -35,8 +35,9 @@ other model API is called anywhere.
   it is not.
 - The UI shows an honest engine badge: it checks
   `LanguageModel.availability()` before the call, and each saved receipt
-  records whether it ran on-device or in the cloud — so the on-device/cloud
-  handoff is visible in the product and in the demo video.
+  records which engine was preferred (on-device or cloud) — the SDK does not
+  report which backend actually ran a given request, so the label is a
+  preference, not a proof.
 - **Monthly summaries** use the same SDK with `mode: "prefer_in_cloud"`
   (cloud when online, on-device when offline).
 - **App Check** is wired with the debug provider on localhost; debug tokens
